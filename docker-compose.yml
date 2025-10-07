@@ -1,0 +1,168 @@
+# GaiaNet Docker Compose Configuration
+# 
+# Orchestrates all GaiaNet services:
+# - Backend API
+# - Frontend web app
+# - Multiple data collector nodes
+#
+# Usage:
+#   docker-compose up --build
+
+version: '3.8'
+
+services:
+  # Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gaianet-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - CORS_ORIGINS=http://localhost:3000,http://frontend:80
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend Web Application
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gaianet-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+  # Node 1 - New York
+  node-newyork:
+    build:
+      context: ./nodes
+      dockerfile: Dockerfile
+    container_name: gaianet-node-newyork
+    environment:
+      - NODE_ID=node_newyork
+      - LOCATION=New York
+      - LATITUDE=40.7128
+      - LONGITUDE=-74.0060
+      - BACKEND_URL=http://backend:8000
+      - UPDATE_INTERVAL=15
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - AIRVISUAL_API_KEY=${AIRVISUAL_API_KEY}
+      - BLOCKCHAIN_ENABLED=false
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+  # Node 2 - London
+  node-london:
+    build:
+      context: ./nodes
+      dockerfile: Dockerfile
+    container_name: gaianet-node-london
+    environment:
+      - NODE_ID=node_london
+      - LOCATION=London
+      - LATITUDE=51.5074
+      - LONGITUDE=-0.1278
+      - BACKEND_URL=http://backend:8000
+      - UPDATE_INTERVAL=15
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - AIRVISUAL_API_KEY=${AIRVISUAL_API_KEY}
+      - BLOCKCHAIN_ENABLED=false
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+  # Node 3 - Tokyo
+  node-tokyo:
+    build:
+      context: ./nodes
+      dockerfile: Dockerfile
+    container_name: gaianet-node-tokyo
+    environment:
+      - NODE_ID=node_tokyo
+      - LOCATION=Tokyo
+      - LATITUDE=35.6762
+      - LONGITUDE=139.6503
+      - BACKEND_URL=http://backend:8000
+      - UPDATE_INTERVAL=15
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - AIRVISUAL_API_KEY=${AIRVISUAL_API_KEY}
+      - BLOCKCHAIN_ENABLED=false
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+  # Node 4 - Sydney
+  node-sydney:
+    build:
+      context: ./nodes
+      dockerfile: Dockerfile
+    container_name: gaianet-node-sydney
+    environment:
+      - NODE_ID=node_sydney
+      - LOCATION=Sydney
+      - LATITUDE=-33.8688
+      - LONGITUDE=151.2093
+      - BACKEND_URL=http://backend:8000
+      - UPDATE_INTERVAL=15
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - AIRVISUAL_API_KEY=${AIRVISUAL_API_KEY}
+      - BLOCKCHAIN_ENABLED=false
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+  # Node 5 - São Paulo
+  node-saopaulo:
+    build:
+      context: ./nodes
+      dockerfile: Dockerfile
+    container_name: gaianet-node-saopaulo
+    environment:
+      - NODE_ID=node_saopaulo
+      - LOCATION=São Paulo
+      - LATITUDE=-23.5505
+      - LONGITUDE=-46.6333
+      - BACKEND_URL=http://backend:8000
+      - UPDATE_INTERVAL=15
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - AIRVISUAL_API_KEY=${AIRVISUAL_API_KEY}
+      - BLOCKCHAIN_ENABLED=false
+    depends_on:
+      - backend
+    networks:
+      - gaianet-network
+    restart: unless-stopped
+
+networks:
+  gaianet-network:
+    driver: bridge
+
+# Volume for persistent data (optional)
+volumes:
+  gaianet-data:
+    driver: local
+

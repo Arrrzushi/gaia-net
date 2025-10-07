@@ -1,0 +1,35 @@
+/**
+ * Globe Component Styles
+ * 
+ * Styling for the 3D globe visualization using globe.gl from CDN
+ * Based on the exact World Population example styling
+ */
+
+.globe-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+}
+
+.globe {
+  width: 100%;
+  height: 100%;
+}
+
+/* Ensure the globe takes full space */
+.globe canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .globe-container {
+    height: 100vh;
+  }
+}
